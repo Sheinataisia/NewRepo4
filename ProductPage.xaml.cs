@@ -13,6 +13,7 @@ using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
 using System.Data.Entity;
+using System.Collections.Specialized;
 
 namespace Sheina41
 {
@@ -21,6 +22,9 @@ namespace Sheina41
     /// </summary>
     public partial class ProductPage : Page
     {
+        List<OrderProduct> selectedOrderProducts = new List<OrderProduct>();
+        List<Product> selectedProducts = new List<Product>();
+        User currentUser;
         public ProductPage()
         {
             InitializeComponent();
@@ -29,22 +33,29 @@ namespace Sheina41
             ComboType.SelectedIndex = 0;
             UpdateProduct();
         }
+
         public ProductPage(User user)
         {
             InitializeComponent();
-            FIOTB.Text = user.UserSurname + " " + user.UserName + " " + user.UserPatronymic;
-            switch (user.UserRole)
+            currentUser = user;
+            if (user != null)
             {
-                case 1:
-                    RoleTB.Text = "Клиент"; break;
-                case 2:
-                    RoleTB.Text = "Менеджер"; break;
-                case 3:
-                    RoleTB.Text = "Администратор"; break;
+                FIOTB.Text = user.UserSurname + " " + user.UserName + " " + user.UserPatronymic;
+                switch (user.UserRole)
+                {
+                    case 1:
+                        RoleTB.Text = "Клиент"; break;
+                    case 2:
+                        RoleTB.Text = "Менеджер"; break;
+                    case 3:
+                        RoleTB.Text = "Администратор"; break;
+                }
             }
+            else
+                RoleTB.Text = "Гость";
+
             var currentProduct = шеина41Entities1.GetContext().Product.ToList();
             ServiceListView.ItemsSource = currentProduct;
-            TotalRecords = currentProduct.Count;
             UpdateProduct();
         }
 
@@ -56,7 +67,8 @@ namespace Sheina41
         private void UpdateProduct()
         {
             var currentProduct = шеина41Entities1.GetContext().Product.ToList();
-            if(ComboType.SelectedIndex == 0)
+            TotalRecords = currentProduct.Count;
+            if (ComboType.SelectedIndex == 0)
             {
                 currentProduct = currentProduct.Where(p => (p.ProductDiscount >= 0 && p.ProductDiscount <= 100)).ToList();
             }
@@ -114,6 +126,50 @@ namespace Sheina41
         {
             CountRecords = TableList.Count;
             TBCount.Text = "кол-во " + CountRecords + " из " + TotalRecords.ToString();
+        }
+
+        private void MenuItem_Click(object sender, RoutedEventArgs e)
+        {
+            if (ServiceListView.SelectedIndex >= 0)
+            {
+                var prod = ServiceListView.SelectedItem as Product;
+                var existingOrderProd = selectedOrderProducts.FirstOrDefault(p => p.ProductArticleNumber == prod.ProductArticleNumber);
+
+                if (existingOrderProd != null)
+                {
+                    existingOrderProd.Amount++;
+                }
+                else
+                {
+                    var newOrderProd = new OrderProduct
+                    {
+                        ProductArticleNumber = prod.ProductArticleNumber,
+                        Amount = 1,
+                        Product = prod
+                    };
+                    selectedOrderProducts.Add(newOrderProd);
+                    selectedProducts.Add(prod);
+                }
+
+                OrderBtn.Visibility = Visibility.Visible;
+                ServiceListView.SelectedIndex = -1;
+            }
+        }
+
+        private void OrderBtn_Click(object sender, RoutedEventArgs e)
+        {
+            string fio = currentUser != null
+                ? $"{currentUser.UserSurname} {currentUser.UserName} {currentUser.UserPatronymic}".Trim()
+                : "";
+            int userId = currentUser != null ? currentUser.UserID : 0;
+            OrderWindow orderWindow = new OrderWindow(selectedOrderProducts, selectedProducts, fio, userId);
+            bool? result = orderWindow.ShowDialog();
+            if (result == true)
+            {
+                selectedOrderProducts.Clear();
+                selectedProducts.Clear();
+                OrderBtn.Visibility = Visibility.Collapsed;
+            }
         }
     }
 }

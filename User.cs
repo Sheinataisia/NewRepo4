@@ -18,7 +18,6 @@ namespace Sheina41
         {
             this.Order = new HashSet<Order>();
         }
-    
         public int UserID { get; set; }
         public string UserSurname { get; set; }
         public string UserName { get; set; }

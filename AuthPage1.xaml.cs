@@ -20,6 +20,9 @@ namespace Sheina41
     /// </summary>
     public partial class AuthPage1 : Page
     {
+        public static int CurrentUserID { get; set; } = 0;
+        public static string CurrentUserFIO { get; set; } = "";
+
         public AuthPage1()
         {
             InitializeComponent();
@@ -27,7 +30,13 @@ namespace Sheina41
 
         private void VxodBtn_Click(object sender, RoutedEventArgs e)
         {
-
+            CapchaPanel.Visibility = Visibility.Collapsed;
+            TBoxCaptcha.Visibility = Visibility.Hidden;
+            TButtonGo.Visibility = Visibility.Hidden;
+            Manager1.MainFrame.Navigate(new ProductPage());
+            TBoxLogin.Text = "";
+            TBoxPassword.Text = "";
+            TBoxCaptcha.Text = "";
         }
 
         private async void LoginBtn_Click(object sender, RoutedEventArgs e)
@@ -54,9 +63,13 @@ namespace Sheina41
                 }
                 else
                 {
+                    CapchaPanel.Visibility = Visibility.Collapsed;
+                    TBoxCaptcha.Visibility = Visibility.Hidden;
+                    TButtonGo.Visibility = Visibility.Hidden;
                     Manager1.MainFrame.Navigate(new ProductPage(user));
                     TBoxLogin.Text = "";
                     TBoxPassword.Text = "";
+                    TBoxCaptcha.Text = "";
                 }
             }
             else
@@ -68,6 +81,7 @@ namespace Sheina41
                     TBoxLogin.Text = "";
                     TBoxPassword.Text = "";
                     TBoxCaptcha.Text = "";
+                    RandomCatcha();
                     await Task.Delay(10000);
                     LoginBtn.IsEnabled = true;
                 }
@@ -114,16 +128,8 @@ namespace Sheina41
 
         private void TButtonGo_Click(object sender, RoutedEventArgs e)
         {
-            if (TBoxCaptcha.Text != _currentCaptchaCode)
-            {
-                MessageBox.Show("Неверная капча! Попробуйте еще раз.");
-                RandomCatcha();
-                TBoxCaptcha.Text = "";
-            }
-            else
-            {
-                MessageBox.Show("капча введена верно Попробуйте еще раз.");
-            }
+            RandomCatcha();
+            TBoxCaptcha.Text = "";
         }
     }
 }

@@ -49,6 +49,13 @@ namespace Sheina41
             }
         }
         public int ProductQuantityInStock { get; set; }
+        public int Quantity
+        {
+            get
+            {
+                return ProductQuantityInStock;
+            }
+        }
         public string ProductStatus { get; set; }
         public string ProductPhoto { get; set; }
         public string ProductPhotoSt
